@@ -12,8 +12,7 @@
 // independent jobs, in this order below:
 // 1. The animated night-sky background drawn on <canvas id="space-canvas"> (everything down to
 // the "Window & Viewport Listeners" block).
-// 2. The contact e-mail button (#contact-email-btn / #email-label), which assembles the address at
-// click time instead of writing it into the HTML.
+// 2. (Removed: the contact e-mail helper. The contact badge is now a plain GitHub Issues link.)
 // 3. The "capability matrix" (.cap-item buttons that fill the #inspector panel from the CAPABILITIES
 // array) and the "receipts" panel that audits the page against claims.json.
 // It is a classic script (not a module) with top-level const/let, so everything is script-scoped.
@@ -1076,48 +1075,6 @@
       mouse.targetY = -1000;
     });
 
-    // Contact e-mail helper. The address is assembled from two pieces at run time, so it is not present as a
-    // plain
-    // "mailto:" in the page source (a light defence against crawlers that harvest addresses; it does not stop
-    // determined scrapers).
-    // Direct channel controller (builds the mailto address at click time)
-    function getCleanAddress() {
-      const u = 'ethan';
-      const d = 'twu.software';
-      return u + '@' + d;
-    }
-
-    // Sets the real mailto: href on hover/focus/touch so right-click "Copy address" and middle-click work,
-    // without publishing it earlier.
-    // Idempotent via data-primed.
-    function primeEmailLink(el) {
-      if (el && !el.dataset.primed) {
-        el.href = 'mailto:' + getCleanAddress();
-        el.dataset.primed = 'true';
-      }
-    }
-
-    // Click handler for the contact button: copies the address to the clipboard (best effort; errors ignored
-    // because
-    // clipboard access may be denied), shows a temporary confirmation in #email-label for 3.2 s, then opens
-    // the mail client.
-    // @param {Event} [e] Click event; its default action is cancelled so we control the navigation.
-    function openDirectChannel(e) {
-      if (e) e.preventDefault();
-      const addr = getCleanAddress();
-      const label = document.getElementById('email-label');
-      if (navigator.clipboard && navigator.clipboard.writeText) {
-        navigator.clipboard.writeText(addr).catch(() => {});
-      }
-      if (label) {
-        label.textContent = 'Copied to clipboard · Launching mail...';
-        setTimeout(() => {
-          label.textContent = 'ethan@twu.software';
-        }, 3200);
-      }
-      window.location.href = 'mailto:' + addr;
-    }
-
     // ============================================================================
     // CAPABILITY MATRIX WORKSTATION CONTROLLER
     // ============================================================================
@@ -1279,20 +1236,6 @@
       el.setAttribute('tabindex', '0'); el.setAttribute('role', 'button'); el.setAttribute('aria-pressed', el.classList.contains('active') ? 'true' : 'false'); el.setAttribute('aria-controls', 'inspector');
       el.addEventListener('keydown', function (e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); selectCapability(parseInt(el.dataset.index, 10)); } });
     });
-
-    // Contact button wiring. mouseenter/focus/touchstart prime the mailto: href early (touch devices have no
-    // hover);
-    // `passive: true` tells the browser this touch handler never calls preventDefault, keeping scrolling
-    // smooth.
-    (function () {
-      var btn = document.getElementById('contact-email-btn');
-      if (!btn) return;
-      btn.addEventListener('click', openDirectChannel);
-      btn.addEventListener('mouseenter', function () { primeEmailLink(btn); });
-      btn.addEventListener('focus', function () { primeEmailLink(btn); });
-      btn.setAttribute('role', 'button');
-      btn.addEventListener('touchstart', function () { primeEmailLink(btn); }, { passive: true });
-    })();
 
     // ---- Receipts: this page audits itself from /claims.json (same origin)
     (function () {
